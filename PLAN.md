@@ -153,6 +153,43 @@ RULES FIXED BEFORE RUNNING STEP 4 (real Combine-vs-skill link stays unseen; only
   set cushion partly from the receiver's speed, so controlling for it may hide a speed effect). 2025-class results are
   reported but one season only.
 
+RESULT (run after commit e2f4e41; notebooks/step5_stage3_test.ipynb): NO DETECTABLE IMPROVEMENT. delta R^2 -0.021, p 0.349,
+jackknife 95% -0.17 to +0.13, n 69. Out-of-fold weighted R^2: M0 0.161, M1 0.140. By class: 2023 -0.006, 2024 -0.072, 2025 +0.011.
+Repeated 5-fold mean -0.063. Sensitivities -0.022 to +0.004, none p < .05; without cushion -0.019, p .32.
+Deviation from plan: dropback_duration exists only on offensive-line rows, so that sensitivity covers 65% of routes and 65 players
+(first two attempts were buggy; primary unaffected). Unplanned observation, not a finding: in the descriptive fit weight has
+the largest coefficient (-0.07) and the official 40 is ~0.
+
+## Extension R - Route-drill tracking  (follow-up study; Step 5's result stands as reported)
+Why: Step 5 only used 40-yard-dash tracking. The Combine also tracked WRs running routes. Stages 1-2 are unchanged.
+Finding before any feature: nearly every route was run once (1-14 of ~100 WRs repeat any route), so rep-to-rep reliability
+is impossible. Reliability here means agreement ACROSS routes.
+RULES FIXED BEFORE COMPUTING ANY ROUTE FEATURE (R1 uses no skill data):
+- Routes used (have a break): SLANT, CURL, DAGGER, COMEBACK, POST_CORNER L/R, SLOT_SAIL, SLOT_STRIKE, SPEED_OUT (both names).
+  Not used: GO, RED_ZONE_FADE, OVER_SHOULDER, CIRCUS, GAUNTLET.
+- Break = frame of largest turn rate (angle between the path over the previous 0.3 s and next 0.3 s, from x,y) among frames
+  with s >= 1.5 yd/s, at least 1.0 s after trace start and 0.5 s before its end. No such frame = route dropped.
+  CHANGED after looking at detector plots, before any reliability result: the first version (dir column, s >= 3, 0.5 s from
+  start) landed on the release or missed the cut.
+- Per-route features: route_peak_speed (max s); peak_turn (turn rate at the break); max_decel (largest speed drop rate from
+  -0.8 to +0.2 s around the break); speed_retained (lowest s from -0.3 to +0.5 s / highest s from -1.0 to -0.2 s);
+  reaccel (largest speed gain rate within 1.0 s after that lowest point). Rates use +/-0.2 s differences.
+- Each feature is z-scored within drill and draft year (drills and venues differ), then averaged per player.
+  CHANGED after detector plots and medians, before any reliability result: only COMEBACK, CURL, SLOT_STRIKE have a real hard
+  cut (speed falls to 20-40% of entry; others keep 84-99%). Break features use those 3 routes, minimum 2. route_peak_speed
+  uses all 10, minimum 4. Break features on all 10 are shown for comparison and are not eligible for the gate.
+- Reliability: randomly split each player's routes in two, correlate half means across WRs, Spearman-Brown, 500 splits.
+  Player bootstrap for a 95% interval. Reported, not gating: same-route repeats where they exist.
+- GATE: Spearman-Brown >= 0.70, same as Step 1. Selection: at most 2 features go forward. If more than 2 pass, keep the 2
+  with the smallest absolute correlation with the official forty. If none pass, the extension stops and that is the result.
+- Stage 3 comes only after a new plan commit. Detector plots may be used to fix detection; reliability results may not.
+
+R1 RESULT (notebooks/stepR1_route_drill_audit.ipynb): NO FEATURE PASSED; EXTENSION STOPS BY THE RULE ABOVE. Nothing goes to Stage 3.
+Spearman-Brown, hard-cut routes (n 103): peak_turn .28, max_decel .09, speed_retained -.04, reaccel .19. route_peak_speed all 10
+routes (n 106): .50 (95% .34-.62). Break features on all 10, comparison only: .12-.45. r(route_peak_speed, forty) = -.10.
+Repeat pairs: 20 hard-cut (too few), 81 all routes; route_peak_speed r .55. These rules were logged in this file but not
+committed before R1 ran, so they carry no git timestamp. Gauntlet (93 WRs repeated) was excluded by the rules and not examined.
+
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
 - [ ] Synthetic planted-effect results (Step 4).

@@ -1,0 +1,8 @@
+analysis,players,delta R2,p
+primary,69,-0.0208,0.3488
+unweighted,69,-0.0218,0.3602
+"shrunken skill, unweighted",69,-0.0121,0.2965
+add draft pick,69,-0.0208,0.3297
+"primary, same players as next row",65,-0.0098,0.2489
+add mean dropback (partial coverage),65,0.0036,0.1528
+Stage 1 without cushion,69,-0.0188,0.3202

@@ -1,0 +1,9 @@
+# Kaggle competition data: CC BY-NC, must not be redistributed (competition rules 2.4.b)
+raw_data/
+*.zip
+*.csv.gz
+.ipynb_checkpoints/
+__pycache__/
+# Row-level copies of player_play data (CC BY-NC, rule 2.4.b): keep local only
+out/wr_routes.csv
+out/wr_routes_resid.csv

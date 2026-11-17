@@ -1,0 +1,10 @@
+feature,routes,players,split_half_r,spearman_brown,ci_lo,ci_hi,eligible,passes_0.70
+peak_turn,hard 3,103,0.159,0.275,-0.029,0.497,True,False
+max_decel,hard 3,103,0.045,0.086,-0.216,0.347,True,False
+speed_retained,hard 3,103,-0.02,-0.041,-0.333,0.215,True,False
+reaccel,hard 3,103,0.107,0.193,-0.137,0.415,True,False
+route_peak_speed,all 10,106,0.329,0.495,0.341,0.615,True,False
+peak_turn,all 10,106,0.286,0.445,0.295,0.551,False,False
+max_decel,all 10,106,0.218,0.358,0.171,0.52,False,False
+speed_retained,all 10,106,0.137,0.24,0.009,0.393,False,False
+reaccel,all 10,106,0.061,0.116,-0.12,0.331,False,False
