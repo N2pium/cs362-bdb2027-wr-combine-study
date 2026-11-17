@@ -352,7 +352,50 @@ Status: exploratory (see Stage 1b). Separation residuals have not been opened in
   the simulated minimum are not ruled out. Either way the Stage 2 reliability was marginal (0.70, interval 0.52-0.81) and the
   ghost was changed after a failed gate; both are stated beside the result.
 - Not done: no other CEOE metric, no extra covariates, no re-test of Step 5, no ranking of players.
-- [ ] USER TO COMMIT THIS FILE before Stage 3 runs.
+- [x] Committed in d627546.
+
+### Stage 3 - AMENDED PROTOCOL  (requested by the user AFTER d627546 and BEFORE any real residual was read; must be committed
+### before unblinding; replaces the primary test above)
+State when amended: only fake residuals had been used. The first simulation was stopped after its no-effect world
+(false-positive rate 0.044 at 1,000 runs for the d627546 statistic). src/stepC3_separation.py reads `resid` only in real_test().
+- Cohort: the 52 players with >= 20 breaks and a Combine record (all have >= 20 residual routes). One predictor: drive at 0.5 s.
+  No test on drift 0.5 s, drive 1.0 s or drift 1.0 s.
+- Cross-split, unchanged: each player's games split in two at random, 500 splits, seed 362. Direction 1: drive from half A
+  against mean residual from half B. Direction 2: drive from half B against mean residual from half A.
+- NEW, shrinkage of the predictor: half-level drive is shrunk toward 0 by n / (n + k), n = breaks in that half,
+  k = s_c^2 / t_c^2, where t_c^2 (covariance of half means) and s_c^2 (per-break noise from half differences) are measured on
+  CEOE alone over the same 500 splits. No outcome is involved.
+- Target weights, unchanged: 1 / (t2 + s2 / n), n = residual routes in the target half, t2 = 0.0124, s2 = 4.051.
+- NEW, models: M0 = intercept + height + weight + forty (z-scored over the cohort) + slot share and mean entry speed of the
+  player's breaks in the PREDICTOR half. M1 = M0 + shrunk drive. Weighted least squares in each direction of each split.
+- PRIMARY TEST (one, 1 df): the coefficient of drive in M1 is positive, one-sided. Statistic = that coefficient averaged over
+  both directions and the 500 splits. Inference by permutation, not by clustered standard errors: each player's drive values
+  (both halves, all splits) are reassigned to another player, 9999 shuffles, seed 362; p < 0.05 decides. Reason: the two
+  directions and the 500 splits reuse the same players, so their errors are not independent; shuffling whole players keeps
+  each player's rows together, which is what clustering by nfl_id is for, and its false-positive rate is checked by simulation.
+- Reported beside it, not deciding:
+  a. the d627546 test (bivariate slope, no covariates, no shrinkage) with its own permutation p, since it was the committed primary;
+  b. r_cross = weighted correlation of opposite-half drive and target-half mean residual, and the disattenuated value
+     r_cross / sqrt(r_x * r_y), r_x = 0.542 (Stage 2 half reliability), r_y = split-half correlation of the residual means in
+     the same splits. With reliabilities near 0.5 this ratio is very noisy and can pass 1; descriptive only;
+  c. leave-one-player-out weighted MSE of M0 minus M1 and the matching plug-in Gaussian ELPD difference, averaged over
+     directions and splits;
+  d. appendix sensitivity: drive replaced by 0.5 * (drive 0.5 s + drive 1.0 s), same test;
+  e. labelled secondary: all players with a Combine record and at least one break (73), same models; shrinkage handles small counts.
+- SIMULATION BEFORE UNBLINDING (fake residuals; real players, counts, covariates): no-effect world on the real drive values;
+  worlds with simulated drive and planted latent correlation rho between true drive and true separation skill:
+  0, 0.25, 0.35, 0.45, and 0.6, 0.8, 1.0 to find where power reaches 80%. 60 splits and 199 shuffles per run; 1,000 runs for
+  the two no-effect worlds, 400 for the others. Report: false-positive rate (limit 0.064), power, the smallest rho with 80%
+  power and its size in yards (rho * 0.111 yd of true separation skill per SD of true drive), and LOPO differences.
+- READING THE RESULT: as in d627546, applied to the primary test above. Exploratory either way.
+SIMULATION RESULT (fake residuals only; notebooks/stepC3_ceoe_vs_separation.ipynb, built without the real-test section):
+Type I error of the primary test 0.032 (real drive values, 1,000 runs) and 0.050 (simulated drive, rho = 0), under the 0.064
+limit. Power of the primary test: rho 0.25 -> 0.21, 0.35 -> 0.36, 0.45 -> 0.55, 0.60 -> 0.83, 0.80 -> 0.97, 1.00 -> 1.00.
+Smallest planted rho with >= 80% power: 0.60 (between 0.45 and 0.60), i.e. about 0.067 yd of true separation skill per SD of
+true drive. The bivariate test has the same Type I error (0.033, 0.050) and slightly more power (0.63 at rho 0.45).
+Leave-one-player-out differences are weak detectors: mean dMSE is negative below rho 0.35 and positive in only 56% of runs
+at rho 0.45, so they stay descriptive. A null in the real test rules out only rho of about 0.6 and above.
+- [x] Amendment and simulation committed (user approved, 2026-11-17) before real_test() runs.
 
 ## Step 6 - External checks
 
