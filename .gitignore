@@ -7,3 +7,7 @@ __pycache__/
 # Row-level copies of player_play data (CC BY-NC, rule 2.4.b): keep local only
 out/wr_routes.csv
 out/wr_routes_resid.csv
+# Extension C: cached raw tracking rows and row-level break tables (CC BY-NC): keep local only
+out/cache_stepC/
+out/stepC_breaks.csv
+out/stepC_windows.npz

@@ -1,0 +1,5 @@
+metric,players,split_half_r,spearman_brown,ci_lo,ci_hi,"r with primary, per break","r with primary, per player"
+drive_05 (dominant component),52,0.535,0.697,0.533,0.806,0.879,0.871
+drift_05 (dominant component),52,0.42,0.591,0.276,0.751,0.905,0.811
+drive_10 (dominant component),52,0.542,0.703,0.557,0.803,0.886,0.917
+drift_10 (dominant component),52,0.308,0.471,0.151,0.651,0.882,0.812

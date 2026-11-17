@@ -190,6 +190,172 @@ routes (n 106): .50 (95% .34-.62). Break features on all 10, comparison only: .1
 Repeat pairs: 20 hard-cut (too few), 81 all routes; route_peak_speed r .55. These rules were logged in this file but not
 committed before R1 ran, so they carry no git timestamp. Gauntlet (93 WRs repeated) was excluded by the rules and not examined.
 
+## Extension C - "Ghost prospect" cornering baseline and CEOE  (new study; Step 5 and Extension R stand as reported)
+Questions (any can come out null): (1) where is an average rookie WR expected to be 0.5 s and 1.0 s after a route break, given
+size, 40, route and entry speed; (2) do some WRs beat that reliably in games (CEOE); (3) does game CEOE predict the separation
+residual; (4) secondary: does Combine cornering reflect the same trait.
+Order of access: Stage 0 and 1 use game tracking and pre-snap labels only. Separation is not opened before Stage 3, Combine
+tracking not before Stage 4. Stage 3 and Stage 4 rules are written here and committed before either runs. A failed gate stops
+the study at that stage. Detector settings may change from trajectory plots only; each change is logged below.
+
+### Stage 0 - Feasibility  (notebooks/stepC0_break_feasibility.ipynb; logic in src/stepC_kinematics.py)
+- Sample: Step 0 rules (REG, WR/SLOT_WR, Combine WR cohort, route_ran present) = 34,052 routes, 83 players; 33,997 have tracking.
+  Tracking for these routes is cached in out/cache_stepC/ (raw rows, git-ignored). dt is 0.1 s on every frame.
+- Kinematics per (game, play, player): Savitzky-Golay order 2, window 5 frames; velocity and acceleration from the same fit;
+  heading = atan2(vx, vy); tangential and normal acceleration. Curvature not used. `dir` cross-check: median gap 0.76 degrees.
+- Apex = frame of largest turn (path over previous 0.3 s vs next 0.3 s) among frames with smoothed speed >= 1.5 yd/s, from
+  ball_snap to pass_forward, with [t0 - 1.0 s, t0 + 1.0 s] ending before the first of pass_arrived, pass_outcome_*,
+  dropped_pass, pass_tipped, autoevent_passinterrupted.
+- Canonical frame: apex to (0, 0); approach (t0 - 0.5 s -> t0) along +y; left turns mirrored so every break turns toward +x.
+- DETECTOR CHANGES, made from trajectory plots only (no model, reliability or outcome number existed):
+  1. Window must start at or after ball_snap (t0 - 1.0 s >= snap). Reason: 24% of first-run windows started before the snap;
+     plots showed the apex on the release off the line, with a set stance as the "entry state".
+  2. Apex must be a local peak of the turn, else the route is dropped. Reason: in 37% of first-run routes the largest allowed
+     turn sat on the last allowed frame, on the way into a cut that came after the throw or under 1.0 s before the ball arrived.
+  Smoothing window unchanged (5). First run: 29,426 apexes. After both changes: 17,272 (dropped: 11,695 apex on edge,
+  4,223 no forward pass, 798 no allowed frame, 9 no snap).
+- FIRST PROPOSAL, from counts only: turn at the apex 15-90 degrees (IN/OUT counts jump from ~250 in 10-15 to ~600 in 15-20;
+  GO/POST/CROSS sit below 15; 1 route above 90). Minimum 20 breaks per player (>= ~10 per half; same minimum as Step 5).
+  Result under it: 5,747 breaks, 61 players with >= 20.
+- ANGLE WINDOW CHANGED AFTER USER REVIEW (from counts and plots; no model, reliability or outcome number existed):
+  the turn at the apex compares 0.3 s before with 0.3 s after, so it measures sharpness, not the size of the cut (turn 15-20
+  = median total direction change 66 degrees). A break must now pass BOTH: turn 15-90 AND total direction change 45-135
+  degrees (direction over t0-1.0..-0.7 s vs t0+0.7..+1.0 s). Reason: 354 sharp wiggles returned to the original line (total
+  < 45) and 182 reversed by more than 135. Total change alone was rejected: it admits 2,310 gradual bends with no real apex.
+- NO INPUT DERIVED FROM THE MEASURED ANGLE (decided at the same review): no speed-cut/plant-cut flag from the measured angle,
+  and no speed at t0, braking into the cut or apex curvature in the Stage 1 inputs. They are the execution being measured;
+  conditioning on them would grade a rounded cut against a softer ghost. Intent enters only through route_ran (kept as input).
+  Checked on positions only: within each route the exit direction at +1.0 s has one peak (30-45 degrees right of the approach)
+  with a tail, not two clusters.
+- GATE, stated before Stage 1: >= 40 players with >= 20 breaks. Why 40: a true Spearman-Brown of 0.70 has a rough 95% interval
+  of 0.51-0.89 at n = 40; fewer players could not tell 0.7 from 0.3.
+- RESULT: 5,211 breaks in the window, 80 players; 57 players with >= 20 breaks (5,025 breaks; 7-51 games each, median 21).
+  GATE PASSED (57 >= 40). At >= 30 breaks: 50 players; >= 40: 40.
+- Limits: only breaks the QB waited for are measurable (most hitch/curl breaks come at or after the throw). About a quarter of
+  kept breaks are on GO/POST/CROSS/CORNER routes. The angle window is measured from the path including the second after the
+  apex, so a cut that comes out under 45 degrees drops out instead of scoring badly. Entry speed at t0 - 1.0 s: median 4.6
+  yd/s, 75th percentile 6.5, max 9.2, so the planned 6.5-9.5 yd/s diagnostic sweep covers the top quarter of the data and beyond.
+- [x] REVIEWED BY USER: combined angle window, 20-break minimum and detector changes accepted. Stage 2 keeps the mixture mean
+      as the primary centre and drive axis; a dominant-component version is a labelled sensitivity that cannot overturn it.
+      No "post-apex CEOE" variant. Diagnostic sweep moved from 6.5-9.5 yd/s to the 10th-90th percentile of entry speed.
+
+### Stage 1 - Ghost baseline  (RULES WRITTEN BEFORE ANY FIT; not committed, so no git timestamp)
+- Breaks: all breaks in the angle window from players with height, weight and official forty. The 20-break minimum applies
+  to player scores in Stage 2, not to fitting the ghost.
+- Inputs (pre-break only): combine_height, combine_weight, forty; route_ran one-hot; turn side before mirroring; entry speed
+  at t0 - 1.0 s; entry velocity in the canonical frame at t0 - 1.0 s (across and along the approach), which carries the
+  entry heading and fades to zero when the receiver is nearly still. Continuous inputs z-scored inside each training fold.
+  Not inputs: speed at t0, braking into the cut, o / torso, the measured angles, curvature, anything after t0.
+- Targets: canonical (x, y) at t0 + 0.5 s and t0 + 1.0 s, one model per horizon, z-scored inside the training fold for
+  fitting and reported in yards.
+- Model, fixed: 2 hidden layers of 32 tanh units; K = 3 full-covariance 2D Gaussians, Cholesky with softplus diagonal + 1e-3;
+  MixtureSameFamily(Categorical(logits), MultivariateNormal(loc, scale_tril)); loss = NLL. Adam, lr 0.003, weight decay 1e-4,
+  batch 256, at most 300 epochs, early stopping (patience 25) on an inner validation split of 20% of training players,
+  best epoch restored. Seed 362. fp32, 4 threads. Nothing tuned.
+- Cross-fit: 5 folds grouped by player; each break is scored by a model that never saw its player.
+- COMPARISON RULE: same network with K = 1. The mixture is used only if its held-out NLL beats K = 1 by at least 0.02 nats
+  per break, averaged over the two horizons (0.02 is about two standard errors of a mean NLL gap at ~5,000 breaks). Else K = 1.
+- GATE (calibration, on the selected model, both horizons, all held-out breaks pooled): the 50% and 90% highest-density
+  regions contain 45-55% and 87-93% of actual positions. Regions by Monte Carlo: 2,000 draws per break; a break is inside the
+  q region if its density is at least the (1 - q) quantile of the draws' densities. All four numbers must be inside.
+- DIAGNOSTIC (not a gate): entry speed swept over its 10th-90th percentile among IN and OUT breaks, each route separately;
+  entry heading set to its median among breaks near that speed (keeps the grid inside real data); size and forty at sample
+  medians; average of the 5 fold models. EXPECTED DIRECTION, stated now: higher entry speed puts the predicted mean farther
+  along +y and gives a smaller exit angle (wider turn). Reported either way.
+
+STAGE 1 RESULT (notebooks/stepC1_ghost_baseline.ipynb): CALIBRATION GATE FAILED. EXTENSION C STOPS HERE BY ITS OWN RULE.
+Sample: 4,407 breaks, 73 players (804 breaks, 7 players dropped: no height, weight or official forty). 52 players have >= 20
+breaks (45 have >= 30), not the 57 counted in Stage 0, which did not yet require a Combine record.
+Comparison rule: held-out NLL K=1 vs K=3: 0.712 vs 0.615 at 0.5 s, 2.614 vs 2.514 at 1.0 s; mean gap 0.099 nats per break
+(SE ~0.013), above the 0.02 margin => K = 3 SELECTED.
+Gate on the selected model: 50% region holds 43.9% (0.5 s) and 44.95% (1.0 s) of actual positions, both under the 45% bound;
+90% region holds 87.4% and 87.8% (inside 87-93%). The mixture is overconfident on players it has not seen. By fold the 50%
+coverage is 41-48% (0.5 s) and 43-52% (1.0 s).
+For information only, not the selected model: K = 1 gives 48.4% / 89.0% (0.5 s) and 49.9% / 89.4% (1.0 s), inside all bounds.
+Using it would mean changing the comparison rule after seeing the result.
+Diagnostic (not a gate): direction as stated beforehand on IN and OUT at both horizons. IN at 1.0 s: mean along +y 2.5 -> 4.6
+yd and exit angle 51 -> 42 degrees as entry speed goes 3.1 -> 7.6 yd/s.
+Stage 2 (CEOE, reliability), Stage 3 (separation) and Stage 4 (Combine) were not run. Separation data and Combine tracking
+were never opened in this extension.
+
+### Stage 1b - POST-HOC DEVIATION, requested by the user after the failed gate  (rules written before the refit)
+The stop rule above was overridden by the user. The Stage 1 failure stands as reported. Everything from here on in Extension C
+is EXPLORATORY: the method was changed after seeing a gate result, so later results cannot be read as confirmatory.
+- Check done first, on held-out predicted parameters only: is there component variance collapse? NO. Smallest Cholesky
+  diagonal 0.074 yd (0.5 s) and 0.231 yd (1.0 s); smallest total mixture SD along its tight axis 0.109 yd and 0.390 yd
+  (medians 0.178 and 0.585). 48 of 4,407 breaks at 0.5 s and 0 at 1.0 s have a component under 0.05 yd with weight over 5%.
+  The miss is a mild, general overconfidence (held-out positions fall in the tails slightly too often at every level).
+  => NO VARIANCE FLOOR is added: there is no collapse for it to fix, and its level would be a free choice.
+- ONE fix, tried ONCE: temperature scaling of the Cholesky factors. Each fitted model gets one scalar tau; every component's
+  L_k becomes tau * L_k (covariance tau^2 * Sigma_k); means and weights untouched. tau minimises NLL on a CALIBRATION set of
+  training players used for nothing else: training players are split 60% fit / 20% early stopping / 20% calibration (the
+  early-stopping players cannot be reused, since the stopping epoch was already chosen on them). Grid tau = 0.70..1.60 step 0.005.
+  The held-out fold is never used. All other settings, folds and the seed are unchanged. Applied to K = 3 and K = 1 alike.
+- Same comparison rule (0.02 nats) and the same gate bounds (45-55%, 87-93%, selected model, both horizons). No second fix
+  will be tried if this fails.
+STAGE 1b RESULT (same notebook, section C1d): GATE PASSED AFTER THE POST-HOC FIX. EXPLORATORY.
+tau per fold: K = 3 at 0.5 s 1.005-1.10, at 1.0 s 0.985-1.08. Comparison: K=1 vs K=3 held-out NLL 0.717 vs 0.643 (0.5 s),
+2.633 vs 2.531 (1.0 s); mean gap 0.088 => K = 3 selected again. Selected model: 50% region holds 48.7% (0.5 s) and 46.4%
+(1.0 s); 90% region holds 89.9% and 89.5%. All four inside the bounds. By fold the 50% coverage is 47-52% and 44-49%.
+Cost: fitting on 60% instead of 80% of training players made held-out NLL slightly worse than before the fix (0.643 vs 0.615,
+2.531 vs 2.514). No collapse after the fix either (tightest total SD: min 0.125 and 0.344 yd).
+Stage 2 inputs, if the user continues: the tempered K = 3 held-out parameters (out/cache_stepC/ghost_h*_K3_T.npz).
+- [x] REVIEWED BY USER: continue to Stage 2 on the tempered model. Extension C remains exploratory from Stage 1b on.
+
+### Stage 2 - CEOE and its reliability  (EXPLORATORY; rules written before any CEOE value was computed)
+- Per break, from the tempered K = 3 mixture of the fold in which the break's player was held out (parameters stored already
+  scaled by that fold's tau): mean mu = sum pi_k mu_k; Sigma_mix = sum pi_k (Sigma_k + mu_k mu_k') - mu mu';
+  residual r = actual - mu; drive axis u = mu / |mu|; drift axis n = u turned 90 degrees toward the approach side, (-u_y, u_x).
+  CEOE_drive = (r.u) / sqrt(u' Sigma_mix u): positive = farther along the expected exit line than the ghost.
+  CEOE_drift = (r.n) / sqrt(n' Sigma_mix n): positive = carried wide of the expected exit line (a rounded cut).
+  Four metrics: drive and drift at 0.5 s and at 1.0 s. Also reported, descriptive: each break's level within the ghost cloud.
+- Player CEOE = mean over the player's breaks. Players: >= 20 breaks and a Combine record (52).
+- Reliability: each player's games are split at random into two halves of equal size (odd counts: one extra game in one
+  half), 500 splits, seed 362. Pearson r of the half means across players, averaged over splits, then Spearman-Brown
+  2r / (1 + r). 95% interval: 2,000 bootstrap resamples of players over the same 500 splits.
+- GATE: Spearman-Brown >= 0.70 (point estimate) for a metric to go forward. Each metric is judged on its own. Metrics that
+  fail stop here. If none pass, Extension C ends and Stages 3-4 do not run.
+- Sensitivity, labelled, cannot overturn the gate: the same scores built on the dominant component (largest pi_k) instead of
+  the mixture mean and total covariance.
+STAGE 2 RESULT (notebooks/stepC2_ceoe_reliability.ipynb; exploratory): ONE METRIC PASSED, BARELY. 52 players, 4,228 breaks.
+Spearman-Brown (95% interval): drive 0.5 s 0.703 (0.52-0.81) PASS; drive 1.0 s 0.676 (0.51-0.79) FAIL; drift 0.5 s 0.477
+(0.16-0.67) FAIL; drift 1.0 s 0.352 (-0.12-0.60) FAIL. The pass is by 0.003 and its interval reaches well below 0.70.
+Per-break scores behave: means -0.02 to -0.04, SD 0.98-1.01, no value beyond 5, 0.6-1.0% beyond 3 (normal: 0.3%).
+Player level: drive 0.5 s and drive 1.0 s correlate 0.93 (one trait measured twice); drive and drift correlate 0.79 at 0.5 s.
+Player drive 0.5 s vs breaks, slot share, entry speed, forty, weight, height: |r| <= 0.12. Season to next season r 0.39
+(42 pairs, 31 players). Sensitivity (dominant component): drive 0.5 s 0.697, drive 1.0 s 0.703, drift 0.591 and 0.471; the
+two drive metrics swap sides of the line, so which one "passes" is within noise.
+By the rule: CEOE_drive at 0.5 s goes forward. Both drift metrics and drive at 1.0 s stop here.
+
+### Stage 3 - Does game CEOE predict separation?  (DRAFT RULES: MUST BE COMMITTED BEFORE ANYTHING BELOW RUNS)
+Status: exploratory (see Stage 1b). Separation residuals have not been opened in Extension C.
+- Predictor: player CEOE_drive at 0.5 s only (the one metric that passed). CEOE_drift failed Stage 2, so the planned
+  secondary test is NOT run. Drive at 1.0 s is not tested either.
+- Outcome: player mean separation residual from out/wr_routes_resid.csv (Stage 1 context model; reused, not refit).
+- Players: >= 20 breaks with a Combine record (the 52 of Stage 2) AND >= 20 routes with a residual. The count is fixed
+  when the file is first opened and is not changed afterwards.
+- Shared-play noise: a player's games (any game with a break or a residual route) are split at random into two halves, 500
+  splits, seed 362. In each split: CEOE from half A against mean residual from half B, and CEOE from half B against mean
+  residual from half A. A player-split with no break or no route in a half is left out of that pairing.
+- Statistic: weighted least-squares slope of mean residual on CEOE, weights 1 / (t2 + s2 / n) with n = residual routes in that
+  half and t2 = 0.0124, s2 = 4.051 from Step 3. The two pairings are averaged, then averaged over the 500 splits. Also
+  reported: the same as a weighted correlation.
+- PRIMARY TEST (only one): the slope is positive, one-sided. Permutation: each player's CEOE values (all splits together)
+  are reassigned to another player, 9999 shuffles, seed 362. p < 0.05 decides.
+- SIMULATION FIRST, before real residuals are read: fake residuals on the real players, real break and route counts per game
+  (key columns only), real CEOE values, Normal noise with t2 and s2 above. Worlds: no effect; planted effects where true skill
+  = b * (true CEOE) + rest, for a grid of correlations between true CEOE and true skill (0.2 to 0.8). Report false-positive
+  rate (target <= 0.064 at 1,000 runs, as in Step 4) and power, and the smallest correlation with 80% power. If the
+  false-positive rate is above 0.064 the test is fixed on synthetic data before real outcomes are read.
+- READING THE RESULT, FIXED NOW: p < 0.05 with a positive slope => in this sample, receivers with higher drive CEOE also had
+  higher separation residuals; exploratory, needs confirmation on new data. Anything else => no detectable link; effects below
+  the simulated minimum are not ruled out. Either way the Stage 2 reliability was marginal (0.70, interval 0.52-0.81) and the
+  ghost was changed after a failed gate; both are stated beside the result.
+- Not done: no other CEOE metric, no extra covariates, no re-test of Step 5, no ranking of players.
+- [ ] USER TO COMMIT THIS FILE before Stage 3 runs.
+
+## Step 6 - External checks
+
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
 - [ ] Synthetic planted-effect results (Step 4).

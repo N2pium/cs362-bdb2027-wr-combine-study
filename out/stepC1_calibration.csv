@@ -1,0 +1,5 @@
+horizon,K,selected,in 50% region,in 90% region,50% ok (0.45-0.55),90% ok (0.87-0.93)
+0.5 s,3,True,0.4388,0.8736,False,True
+1.0 s,3,True,0.4495,0.8781,False,True
+0.5 s,1,False,0.4838,0.8902,True,True
+1.0 s,1,False,0.4992,0.8936,True,True
