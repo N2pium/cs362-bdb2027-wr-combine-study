@@ -457,6 +457,40 @@ READING THE RESULT: the posterior of rho is reported beside the fake-data interv
 this sample cannot tell whether Combine cornering and game drive share a trait; it is not evidence that they do not.
 - [x] Rules committed (user approved, 2026-11-17) before Combine tracking is opened.
 
+### Stage 4 - DETECTOR CHANGES FROM TRAJECTORY PLOTS (out/stepC4_detector_check.png; no game drive joined)
+Data: drill names are COMEBACK_ROUTE_RIGHT, CURL_ROUTE_RIGHT, SLOT_STRIKE_ROUTE_LEFT (drill_type SKILL_DRILLS_WR);
+322 reps, 106 players, draft years 2023-2025; no snap/pass events, so a rep is one (event_id, nfl_id, drill, attempt) trace.
+1. Speed floor 1.5 yd/s removed. Reason: on COMEBACK and SLOT_STRIKE many receivers drop below 1.5 yd/s at the plant, so
+   the floor skipped the real cut (apex landed after it, or the rep failed as apex_on_edge: 90 of 102 SLOT_STRIKE reps).
+   The floor dropped hard-stopping reps, a selection on execution. The chord turn uses displacements, so it stays finite.
+2. Apex searched only from the stem's top speed to 2.0 s after it. Reason: the largest turns otherwise fell in the
+   standing-start wobble (speed near 0 in the first 0.7 s) or in later turns after the drill.
+3. Stem top speed = first local speed maximum above 3.0 yd/s (first tried: fastest frame in the first 3.0 s; one
+   SLOT_STRIKE receiver was already re-accelerating after the plant at 3.0 s, so the apex landed after the cut).
+Result: 316 of 322 reps kept (5 CURL apex_on_edge, 1 SLOT_STRIKE without a stem peak); out/stepC4_rep_audit.csv.
+FOUND IN THE DATA, NEEDS A DECISION BEFORE GOING ON (not outcome-driven; no game value joined):
+a. 286 of 301 player-drills have ONE rep. The committed Combine reliability (reps split within player and drill) cannot be
+   computed. Proposed: consistency across the three drills (players with all three drills), plus the model-implied
+   reliability.
+b. COMEBACK has two cut styles: 35 of 110 reps stop and pivot (turn ~140 deg, apex speed ~0.4 yd/s, retention 0.65);
+   75 round the cut (turn ~43 deg, apex speed ~3.0, retention 0.83). Retention ranks rounding above a hard stop on a
+   comeback, where a hard stop may be the coached technique. CURL (5 pivots of 105) and SLOT_STRIKE (both styles ~1.00)
+   do not show this.
+DECISIONS (user, 2026-11-17, before any Combine value is joined to game drive; these replace the committed rules where
+they differ):
+- PRIMARY PREDICTOR: speed retention, z-scored within drill x draft year, from CURL and SLOT_STRIKE reps only. The reps
+  enter the latent model directly (one shared Combine trait, a noise SD per drill), so a player's Combine score is a
+  precision-weighted average of his reps: more reps and less noisy drills count more. Covariates as before.
+  Sample: every player with >= 1 game break, a Combine record and >= 1 kept CURL or SLOT_STRIKE rep. Sensitivity: locked 52.
+- RELIABILITY (replaces the within-drill split-half, impossible with one rep per drill): cross-drill consistency of the
+  covariate-adjusted z-scores, (i) all three drills, players with all three (61 of the 73), as an ICC(1) with player
+  bootstrap interval; (ii) CURL vs SLOT_STRIKE correlation, players with both. Reported beside the model-implied Combine
+  reliability. Not a gate.
+- LABELLED SENSITIVITY (cannot overturn the primary): the same model with COMEBACK reps added (all three drills), to show
+  whether including the two-style drill changes the posterior of rho.
+- Everything else in the committed Stage 4 rules is unchanged (model, priors, fake-data coverage gate 0.90-0.99 at
+  rho 0 / 0.3 / 0.6, R-hat < 1.01 and zero divergences, model comparison, reading rule).
+
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
 - [ ] Synthetic planted-effect results (Step 4).
