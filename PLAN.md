@@ -519,6 +519,25 @@ rho 1.016 both ways), because rho is barely identified when the Combine trait SD
       Model comparison (free rho vs rho = 0, held-out ELPD of game drive, whole players in 10 folds and whole draft
       classes) is reported, not deciding.
 
+### Stage 4 - FAKE-DATA GATE RESULT (2,000 + 5,000 sampler; out/stepC4_fake_primary.csv): FAILED. Real fit NOT run.
+(First 84 fits ran with per-player draws stored and hit a memory error; the remaining 216 stored only the summary
+parameters. Settings and seeds identical.)
+  rho 0.0: coverage 1.00, mean 95% width 1.16, median estimate -0.01, max R-hat 1.018, min bulk ESS 360, min tail ESS 204
+  rho 0.3: coverage 0.99, mean 95% width 1.07, median estimate 0.24, max R-hat 1.019, min bulk ESS 366, min tail ESS 569
+  rho 0.6: coverage 0.99, mean 95% width 1.00, median estimate 0.48, max R-hat 1.013, min bulk ESS 497, min tail ESS 541
+- COVERAGE GATE (0.90-0.99 at every rho): FAIL at rho 0 (1.00, 100 of 100 intervals). Over-coverage: intervals are about
+  as wide as the prior, which is centred on 0.
+- BENCHMARK (max R-hat < 1.01, bulk and tail ESS > 400 in every fit): FAIL in 15 of 300 fits (R-hat 1.010-1.019 in 15;
+  bulk ESS < 400 in 3; tail ESS < 400 in 1; one fit had 25 divergences at target_accept 0.99).
+- Per the study rules the stage stops here: no game drive value was read for Stage 4 and the gate is not adjusted.
+- What the fake data already shows: with 72 players and ~2 Combine reps each, the posterior of rho is about as wide as the
+  prior at every planted value (95% width 1.0-1.16 on a scale of 2), so this sample cannot resolve the latent correlation.
+- [x] USER DECISION (2026-11-17): stop Stage 4 here (no override). STAGE 4 RESULT: Combine cornering (speed retention) is
+  barely consistent across drills (3-drill ICC 0.079, -0.05 to 0.21; CURL vs SLOT_STRIKE r 0.13, -0.09 to 0.32), and the
+  fake-data gate failed, so the real fit was not run. This sample cannot tell whether Combine cornering and game drive
+  CEOE share a trait; that is not evidence that they do not. Notebook: notebooks/stepC4_combine_vs_game.ipynb
+  (real-fit section built only with --real; not built). Extension C ends here.
+
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
 - [ ] Synthetic planted-effect results (Step 4).

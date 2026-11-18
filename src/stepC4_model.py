@@ -4,6 +4,7 @@ Rules: PLAN.md, Extension C, Stage 4 (committed rules + the decisions logged bef
 Order: Combine-only checks -> prior predictive -> fake-data recovery (gate) -> real fit (reads game drive; only real_fit()).
 Everything before real_fit() reads only player ids, break COUNTS and covariates from the game side, never drive values.
 """
+import gc
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -177,20 +178,21 @@ def fake_data(drills=PRIMARY, cohort="all", tag="primary"):
     """Planted rho on the real player / rep / break structure. Resumable: one row per fit appended to a csv."""
     D = design(drills, cohort); f = OUT / f"stepC4_fake_{tag}.csv"
     done = pd.read_csv(f) if f.exists() else pd.DataFrame(columns=["rho_true", "fit"])
-    compiled = nutpie.compile_pymc_model(build(D))
+    compiled = nutpie.compile_pymc_model(build(D), var_names=list(KEY) + ["rep_reliability"])   # no per-player draws: memory
     sdC = np.sqrt(FAKE["rep_trait_share"]); sig = np.sqrt(1 - FAKE["rep_trait_share"]); sdG = np.sqrt(T2_DRIVE)
     for rho in FAKE["rhos"]:
-        for fit in range(FAKE["fits"]):
-            if ((done.rho_true == rho) & (done.fit == fit)).any(): continue
-            rng = np.random.default_rng([SEED, int(rho * 100), fit])
+        for j in range(FAKE["fits"]):
+            if ((done.rho_true == rho) & (done.fit == j)).any(): continue
+            rng = np.random.default_rng([SEED, int(rho * 100), j])
             c = rng.standard_normal(len(D["ids"])); e = rng.standard_normal(len(D["ids"]))
             thC = sdC * c; thG = sdG * (rho * c + np.sqrt(1 - rho ** 2) * e)
             z = thC[D["pid"]] + sig * rng.standard_normal(len(D["pid"]))
             y = thG + rng.standard_normal(len(thG)) * np.sqrt(S2_DRIVE / D["n"])
             idata, s = fit(compiled.with_data(z_obs=z, y_obs=y), seed=int(rng.integers(1 << 31)))
-            row = pd.DataFrame([{"rho_true": rho, "fit": fit, **s, "covered": s["rho_lo"] <= rho <= s["rho_hi"],
+            row = pd.DataFrame([{"rho_true": rho, "fit": j, **s, "covered": s["rho_lo"] <= rho <= s["rho_hi"],
                                  "width": s["rho_hi"] - s["rho_lo"]}])
             row.to_csv(f, mode="a", header=not f.exists(), index=False)
+            del idata; gc.collect()
             done = pd.concat([done, row])
     return pd.read_csv(f), D
 
