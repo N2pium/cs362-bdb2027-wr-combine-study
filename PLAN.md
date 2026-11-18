@@ -491,6 +491,34 @@ they differ):
 - Everything else in the committed Stage 4 rules is unchanged (model, priors, fake-data coverage gate 0.90-0.99 at
   rho 0 / 0.3 / 0.6, R-hat < 1.01 and zero divergences, model comparison, reading rule).
 
+### Stage 4 - COMBINE-ONLY CHECKS, PRIOR PREDICTIVE, FAKE DATA (no game drive value read; src/stepC4_model.py)
+COMBINE-ONLY (covariate-adjusted z of speed retention; not a gate):
+- 3-drill ICC(1), 61 players with all three drills: 0.079 (bootstrap 95%: -0.053 to 0.206).
+- CURL vs SLOT_STRIKE correlation, 65 players with both: 0.129 (-0.089 to 0.316).
+- Player mean z (CURL + SLOT_STRIKE) correlates with: entry speed -0.33, weight 0.14, height 0.13, forty 0.08,
+  measured turn -0.02. Sample: 72 players, 138 reps (CURL 71, SLOT_STRIKE 67).
+PRIOR CHANGE (from the prior predictive only): the committed N(0, 1) / half-N(1) priors put 23% of simulated rep z beyond
+|3| and player drive means out to +-3.7 (real z has SD 1 by construction; drive player SD ~0.2-0.3). Tightened to
+b N(0, 0.5), gamma N(0, 0.3), gamma_entry N(0, 0.5), sigma half-N(1), trait SDs half-N(0.5), mu_G N(0, 0.5); LKJ(2)
+unchanged. Prior predictive after: 4.5% of rep z beyond |3|, drive means 1st-99th percentile -1.9 to 2.0,
+rho prior 1st-99th -0.90 to 0.86.
+FAKE-DATA GATE (100 fits per planted rho; per-rep trait share 0.2; out/stepC4_fake_primary.csv):
+  rho 0.0: coverage 0.99, mean 95% width 1.15, median estimate -0.02
+  rho 0.3: coverage 0.99, mean 95% width 1.08, median estimate 0.23
+  rho 0.6: coverage 0.99, mean 95% width 1.00, median estimate 0.49
+  -> coverage inside 0.90-0.99: PASS. The intervals are about as wide as the prior: this sample can say little about rho.
+DIAGNOSTICS PROBLEM FOUND ON FAKE DATA: with the committed sampler (1,000 tune + 1,000 draws), 77-89% of fake fits had
+max R-hat >= 1.01. The slow parameter is rho (ESS ~230 of 4,000); target_accept 0.99 does not help (median R-hat for
+rho 1.016 both ways), because rho is barely identified when the Combine trait SD is near 0, so chains wander slowly. On
+10 fake fits, 2,000 tune + 5,000 draws gave max R-hat 1.001-1.007 in all 10 (one fit had 2 divergences).
+- [x] USER DECISION (2026-11-17): 4 chains x (2,000 tune + 5,000 draws), target_accept 0.9; refit at 0.99 only if a fit has
+      divergences > 0. The 300-fit fake-data gate is rerun under these settings (the 1,000-draw run is kept as
+      out/stepC4_fake_primary_1000draws.csv). Added benchmark check (user): across the 300 fake fits, max R-hat < 1.01 and
+      min bulk and tail ESS > 400 over rho, trait SDs, b, gamma, gamma_entry, sigma, mu_G. Then one real fit, reported as
+      rho mean, SD, 90% and 95% HDI, beside the COMEBACK-included sensitivity fit (and the locked-52 sensitivity).
+      Model comparison (free rho vs rho = 0, held-out ELPD of game drive, whole players in 10 folds and whole draft
+      classes) is reported, not deciding.
+
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
 - [ ] Synthetic planted-effect results (Step 4).
