@@ -397,7 +397,65 @@ Leave-one-player-out differences are weak detectors: mean dMSE is negative below
 at rho 0.45, so they stay descriptive. A null in the real test rules out only rho of about 0.6 and above.
 - [x] Amendment and simulation committed (user approved, 2026-11-17) before real_test() runs.
 
-## Step 6 - External checks
+### Stage 3 - RESULT (real separation residuals read once, after commit 4d8c5ca)
+PRIMARY (52 players, drive 0.5 s, M1 coefficient, one-sided player permutation, 9,999 shuffles):
+slope 0.0608 yd per unit of shrunk drive, p = 0.2857 -> NO DETECTABLE LINK between drive CEOE and the separation residual.
+Also reported, not deciding: bivariate slope 0.0518 (p = 0.3329); r_cross 0.047; target half reliability r_y_half 0.366;
+disattenuated r 0.106; LOPO dMSE (M0 - M1) -0.0009, dELPD -0.837 (M1 not better out of sample). Shrinkage k = 22.0 breaks.
+Power beside it (from the simulation): 0.21 / 0.36 / 0.55 / 0.83 at latent rho 0.25 / 0.35 / 0.45 / 0.60. The null rules out
+only latent correlations of about 0.6 and above (about 0.067 yd of separation skill per SD of true drive); smaller links
+are not ruled out. The disattenuated point estimate (0.11) lies well inside the range the test could not detect.
+APPENDIX (labelled, cannot overturn): composite drive slope 0.0817, p = 0.2319, r_cross 0.060; all 73 players slope 0.0748,
+p = 0.3348, r_cross 0.041. Same direction, none below 0.05.
+
+### Stage 4 - RULES (secondary question; written before Combine tracking is opened)
+QUESTION: is the cornering a receiver shows in Combine drills the same trait as his game drive CEOE at 0.5 s (the only
+game metric that passed reliability)? Separation is not used. Exploratory: the game score rests on the post-hoc ghost.
+STATED UP FRONT: Combine reliability is expected to be about 0.1-0.3, so a wide interval for the latent correlation is a
+valid answer, not a failure.
+DATA AND REPS
+- combine_tracking for drills COMEBACK, CURL, SLOT_STRIKE only, read one draft year at a time with usecols. No `o`.
+- Per rep: same Savitzky-Golay smoothing (order 2, window 5) and largest-chord-turn apex as Stage 0, speed >= 1.5 yd/s,
+  apex a local max, full +-0.5 s around it inside the rep. No game angle window: the drill fixes the route.
+  Detector settings may be changed from trajectory plots only, before any Combine value is joined to game drive; each change
+  logged here with its reason. If plots show a drill where the receiver settles instead of driving out (exit speed near
+  zero by design), that drill is dropped or its exit horizon changed, decided from plots and logged.
+- Defective reps (no apex found, missing frames, window cut off) are dropped one by one. Exclusion counts by drill, year
+  and reason are saved to out/stepC4_rep_audit.csv. A player's other reps stay.
+PRIMARY METRIC (one, to avoid multiplicity)
+- Speed retention per rep: smoothed speed at apex + 0.5 s divided by smoothed speed at apex - 0.5 s.
+- z-scored within drill x draft year. Every player runs the same designed cut in a drill, so this removes the drill's
+  angle (a 120-degree comeback is not compared with a shallow cut).
+- Not adjusted for the rep's measured cut angle or braking impulse: both are produced by the cut itself (a rounded cut
+  has a smaller measured angle and keeps more speed), as decided for the ghost in Stage 1. Their correlation with the
+  metric is reported descriptively.
+- Adjusted inside the model for height, weight, forty and the rep's entry speed (entry speed is a ghost input on the game
+  side, so both sides are judged beyond size, speed and how fast the player arrived).
+- Sensitivity only (labelled): minimum speed within +-0.3 s of the apex, z-scored the same way.
+COMBINE-SIDE CHECKS (computed and reported before any Combine value is joined to game drive)
+- Split-half reliability of the adjusted metric: reps split at random within each player and drill, 500 splits,
+  Spearman-Brown, player bootstrap interval. Reported, not a gate (low reliability is expected and stated above).
+- Correlation of player mean metric with height, weight, forty, entry speed, and with measured cut angle.
+MODEL (PyMC + nutpie; cmdstanpy if too slow)
+- Each player i has latent traits (theta_C, theta_G) ~ bivariate normal, SDs half-normal(1), correlation rho with LKJ(2).
+- Combine rep r in drill d: z_ir = b_d + gamma' x_i + gamma_e * entry_ir + theta_C,i + e_ir, e_ir ~ N(0, sigma_d^2),
+  x_i = standardized height, weight, forty. Normal(0, 1) priors on b and gamma; sigma_d half-normal(1).
+- Game side: player mean drive_05 = mu_G + theta_G,i + u_i, u_i ~ N(0, s_c^2 / n_i), s_c^2 = 0.904 (Stage 3), n_i = breaks.
+  The known noise does the precision weighting; no separate weights.
+- Non-centered. 4 chains, 1,000 tune + 1,000 draws, target_accept 0.9; the only allowed fix is target_accept 0.99.
+- Output: posterior of rho (median, 95% interval, P(rho > 0)), and the model-implied Combine reliability.
+SAMPLE: all players with >= 1 game break, a Combine record (height, weight, forty) and >= 1 kept rep (up to 73).
+Sensitivity (labelled): the locked 52.
+BEFORE THE REAL FIT
+- Prior predictive: simulated z-scores and drive means fall in a plausible range (|z| mostly < 3).
+- Fake data on the real players, rep counts and break counts, rho planted at 0, 0.3, 0.6 (100 fits each, seed 362):
+  95% interval coverage must be 0.90-0.99 at each rho; report mean interval width.
+GATES (a failure stops the stage): fake-data coverage outside 0.90-0.99; on the real fit R-hat >= 1.01 or any divergence
+after the target_accept fix.
+MODEL COMPARISON (reported, not deciding): free rho vs rho = 0, ELPD leaving out whole players (10 folds) and whole draft classes.
+READING THE RESULT: the posterior of rho is reported beside the fake-data interval widths. An interval spanning 0 means
+this sample cannot tell whether Combine cornering and game drive share a trait; it is not evidence that they do not.
+- [x] Rules committed (user approved, 2026-11-17) before Combine tracking is opened.
 
 ## Step 6 - External checks
 - [ ] Tracking 40 vs official 40 on 2025 (done in 1d).

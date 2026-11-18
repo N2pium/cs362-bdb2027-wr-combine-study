@@ -1,0 +1,3 @@
+analysis,players,slope_primary,p_primary,slope_bivariate,p_bivariate,r_cross,lopo_dMSE
+"composite 0.5 * (drive 0.5 s + drive 1.0 s), 52 players",52,0.0817,0.2319,0.0693,0.2887,0.0602,-0.0008
+"drive 0.5 s, all players",73,0.0748,0.3348,0.0737,0.3524,0.0406,-0.0009
