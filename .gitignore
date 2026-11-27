@@ -11,3 +11,5 @@ out/wr_routes_resid.csv
 out/cache_stepC/
 out/stepC_breaks.csv
 out/stepC_windows.npz
+.ruff_cache/
+Template_Project_Proposal*.docx
