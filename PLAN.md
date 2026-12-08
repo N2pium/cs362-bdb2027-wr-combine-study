@@ -539,12 +539,22 @@ parameters. Settings and seeds identical.)
   (real-fit section built only with --real; not built). Extension C ends here.
 
 ## Step 6 - External checks
-- [ ] Tracking 40 vs official 40 on 2025 (done in 1d).
-- [ ] Synthetic planted-effect results (Step 4).
-- [ ] ngs_athleticism_score vs tracking features and M0.
-- [ ] Skill score vs career_games_started / snaps / Pro Bowl (not used in fitting).
+RULES WRITTEN 2026-12-07, BEFORE EITHER NEW CHECK RAN (not committed first, so no git timestamp). Descriptive only:
+no check here can change the Step 5 result.
+- 6a NGS score: Spearman correlation of ngs_athleticism_score with peak_speed, t10to30, forty, height, weight; Combine
+  WRs with both values; 95% interval from 2,000 bootstrap resamples of players (seed 362).
+- 6b Careers: the 69 players of Step 5. Spearman correlation of the Step 3 shrunken skill score with career_games_started
+  and career_offensive_snaps, both ranked WITHIN draft class (classes differ in seasons played); same bootstrap.
+  Pro Bowl: count only. Caveat stated now: not independent checks, since routes (which weight the skill score) are
+  themselves part of snaps and starts.
+- [x] Tracking 40 vs official 40 on 2025 (done in 1d).
+- [x] Synthetic planted-effect results (Step 4).
+- [x] ngs_athleticism_score vs tracking features and M0 (src/step6_external_checks.py, out/step6_external_checks.csv).
+      Spearman: forty -0.72, t10to30 -0.67, peak_speed +0.53, weight +0.24, height +0.14 (n 94-107).
+- [x] Skill score vs careers, ranked within draft class, n 69: games started -0.07 (95% -0.29 to 0.18), offensive snaps
+      -0.11 (-0.33 to 0.14). No detectable relationship. Pro Bowl: 2 of 69, not analysed.
 - [ ] Public NFL leaderboards (UNVERIFIED - need user to paste or approve a fetch).
 
-## Step 7 - Writeup
+## Step 7 - Writeup  DONE: Final_Report_Group2.docx (src/build_final_report.py)
 - Report reliability table, calibration plot, skill-score reliability, M0 vs M1 with CI and permutation p,
   simulation results, and a plain statement of what n ~ 90 can and cannot show.

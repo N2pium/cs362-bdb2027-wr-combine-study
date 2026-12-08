@@ -8,7 +8,7 @@
 
 ## Where it stands (short version)
 
-Every planned test came back **null**: no detectable link. I locked each test's rules before running it, simulated the test's power on fake data first, and committed every step in git before looking at the real result.
+Every planned test came back **null**: no detectable link. The rules for the main test and the separation test were committed to git before their results, and each test's power was simulated on fake data first. Some extension rules were written down but not committed beforehand; `PLAN.md` marks which.
 
 The models themselves work. What failed is the hypothesis: in this sample, the Combine tracking does not show a link to in-game performance.
 
@@ -21,6 +21,7 @@ The models themselves work. What failed is the hypothesis: in this sample, the C
 | 5. **Main test** | Size + 40 vs. size + 40 + tracking features, leave-one-draft-class-out | **Null:** ΔR² = -0.021, permutation p = 0.35 (n = 69 receivers) |
 | Ext. R | Route-drill tracking features | No feature was reliable enough to test (all below 0.70) |
 | Ext. C | Neural mixture-density "ghost receiver" model, then "cornering above expected" (CEOE) | The model is **calibrated** after temperature scaling. CEOE is barely reliable (0.70). Its link to separation is **null** (p = 0.29). The Combine-vs-game Bayesian model failed its fake-data check, so it was not fit on the real data. |
+| 6. External checks | Descriptive comparisons with outside measures | Tracking speed agrees with the NGS athleticism score (rank correlation 0.53-0.67); the skill score shows no detectable link to career starts (-0.07) or snaps (-0.11) |
 
 ## Why it came out null
 
@@ -41,7 +42,7 @@ A null here rules out only large effects. Smaller effects could still exist.
 ## Repo layout
 
 - `PLAN.md`: the full lab notebook. It has every rule, every locked decision and every result, in the order they happened.
-- `notebooks/`: one Jupyter notebook per step. The Step 0-5 and Ext. R notebooks were built without saved outputs. The Ext. C notebooks have their outputs saved.
+- `notebooks/`: one Jupyter notebook per step. All have their outputs saved.
 - `src/`: the Python scripts that build and run each step.
 - `out/`: the figures (`.png`) and summary tables (`.csv`). Row-level tables (one row per play or route) and cached tracking stay local and are git-ignored (licence).
 
@@ -51,4 +52,6 @@ A null here rules out only large effects. Smaller effects could still exist.
 2. Download the competition data from Kaggle (NFL Big Data Bowl 2027) and extract the CSVs into `raw_data/nfl-big-data-bowl-2027/`.
 3. Each `src/build_*_notebook.py` script builds the notebook for its step. Run the notebooks in order: step0 to step5, then stepR1, then stepC0 to stepC4.
 
-Every analysis rule was committed before the result it governs was computed. The git history is the timestamp record, and `PLAN.md` explains each step.
+The git history is the timestamp record for the committed rules, and `PLAN.md` explains each step.
+
+Extra scripts: `src/step6_external_checks.py` (external checks), `src/fig_ghost_examples.py` (demo figure, needs the local Ext. C cache) and `src/build_final_report.py` (final report).
