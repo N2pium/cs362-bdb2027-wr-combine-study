@@ -41,6 +41,7 @@ A null here rules out only large effects. Smaller effects could still exist.
 
 ## Repo layout
 
+- `Final_Report_Group2.docx` and `Group2_Presentation.pptx`: the final report and the presentation deck.
 - `PLAN.md`: the full lab notebook. It has every rule, every locked decision and every result, in the order they happened.
 - `notebooks/`: one Jupyter notebook per step. All have their outputs saved.
 - `src/`: the Python scripts that build and run each step.
